@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Music Store Data Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A1A2F;--pn:#10294A;--ln:#22497A;--tx:#E8F0FA;--mu:#9CB3CE;--ac:#2EC4B6;--ac2:#8EC5FF;--hi:#F5A524;--bar:#2F7BC8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#EEF4FA;--pn:#FFFFFF;--ln:#D5E3F2;--tx:#0B1F3A;--mu:#4B6584;--ac:#0E8A82;--ac2:#1D5FA8;--hi:#B86E00;--bar:#8EC5FF}}
+:root[data-theme="light"]{--bg:#EEF4FA;--pn:#FFFFFF;--ln:#D5E3F2;--tx:#0B1F3A;--mu:#4B6584;--ac:#0E8A82;--ac2:#1D5FA8;--hi:#B86E00;--bar:#8EC5FF}
+:root[data-theme="dark"]{--bg:#0A1A2F;--pn:#10294A;--ln:#22497A;--tx:#E8F0FA;--mu:#9CB3CE;--ac:#2EC4B6;--ac2:#8EC5FF;--hi:#F5A524;--bar:#2F7BC8}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Figtree,system-ui,sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,sans-serif;margin:0;line-height:1.1}
+header{padding:34px 0 18px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+h1{font-size:clamp(28px,5vw,44px);font-weight:800}
+header p{margin:8px 0 0;color:var(--mu);max-width:60ch}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,th:focus-visible,tr:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.tg{background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:6px 14px;font-size:14px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);display:flex;gap:6px;overflow-x:auto;padding:10px 20px}
+nav button{background:none;border:0;border-radius:8px;padding:8px 14px;color:var(--mu);white-space:nowrap;font-weight:600}
+nav button[aria-selected=true]{background:var(--pn);color:var(--ac);box-shadow:inset 0 -2px var(--ac)}
+section{padding:26px 0 60px}section[hidden]{display:none}
+h2{font-size:clamp(22px,3.4vw,32px);font-weight:800;margin-bottom:6px}
+.lead{color:var(--mu);margin:0 0 20px;max-width:65ch}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:26px}
+.k{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:16px}
+.k b{display:block;font:800 28px "Bricolage Grotesque",sans-serif;color:var(--ac)}.k span{color:var(--mu);font-size:14px}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:18px;margin-bottom:18px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px}
+.stack{display:flex;height:54px;border-radius:8px;overflow:hidden;gap:2px;margin:14px 0 10px}
+.stack button{text-overflow:ellipsis;border:0;min-width:0;font-weight:600;font-size:13px;color:#06142A;text-align:left;padding:0 8px;overflow:hidden;white-space:nowrap}
+.stack button[aria-pressed=true]{outline:3px solid var(--tx);outline-offset:-3px}
+.big{font:800 clamp(22px,3.6vw,34px) "Bricolage Grotesque",sans-serif}
+.note{color:var(--mu);font-size:14px;margin:10px 0 0}
+.br{display:grid;grid-template-columns:minmax(120px,40%) 1fr auto;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.br i{display:block;height:14px;border-radius:4px;background:var(--bar)}.br.t i{background:var(--ac)}
+.br em{font-style:normal;color:var(--mu);font-variant-numeric:tabular-nums}.br span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden;margin:6px 0 10px}
+.seg button{background:none;border:0;padding:6px 14px;font-size:14px;color:var(--mu)}.seg button[aria-pressed=true]{background:var(--ac);color:#06142A;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--ln)}
+th{color:var(--mu);cursor:pointer;font-weight:600;white-space:nowrap}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr[tabindex]{cursor:pointer}tr.on td{background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.tw{overflow-x:auto}td{white-space:nowrap}.mk{grid-template-columns:3fr 2fr}@media(max-width:820px){.mk{grid-template-columns:1fr}}
+.det h3{font-size:24px}.det dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:14px 0 0}.det dt{color:var(--mu)}.det dd{margin:0;font-weight:600}
+svg{width:100%;height:auto;display:block}
+.chips{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+details{background:var(--pn);border:1px solid var(--ln);border-radius:10px;margin-bottom:10px}
+summary{padding:14px 16px;cursor:pointer;font-weight:600;display:flex;gap:12px;align-items:center}
+summary small{border-radius:10px;padding:1px 10px;font-size:12px;color:#06142A;background:var(--ac)}
+summary small.Moderate{background:var(--ac2)}summary small.Advanced{background:var(--hi)}
+.qb{padding:0 16px 16px}.qb pre,.qc pre{background:#06142A;color:#E8F0FA;border-radius:8px;padding:12px;overflow-x:auto;font:13px/1.5 "Courier New",monospace;margin:10px 0}
+.res{border-left:3px solid var(--ac);padding-left:12px;font-weight:600}
+[hidden]{display:none!important}.tg[aria-pressed=true]{background:var(--ac);color:#06142A;border-color:var(--ac);font-weight:600}
+.ul{margin:10px 0 0;padding-left:20px}.ul li{margin:7px 0}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:24px}.fg .k h3{font-size:18px;margin:6px 0}.fg .k p{margin:0;color:var(--mu);font-size:15px}
+.ty{text-align:center;padding:30px 18px}.ty h2{font-size:clamp(34px,7vw,64px)}
+header .eq{display:flex;gap:4px;align-items:flex-end;height:46px}
+.eq i{width:6px;height:100%;border-radius:3px;background:var(--ac);transform-origin:bottom;animation:eq 1s ease-in-out infinite alternate}
+@keyframes eq{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+#pg{position:fixed;top:0;left:0;height:3px;width:0;background:var(--ac);z-index:9}
+section:not([hidden]){animation:fu .45s ease both}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+.br i{transition:width .9s cubic-bezier(.2,.8,.2,1)}.br:hover i{filter:brightness(1.25)}
+.stack{transition:clip-path 1s ease}.dr{stroke-dasharray:1;transition:stroke-dashoffset 1.6s ease}.rg{fill:none;stroke-width:10;stroke:var(--ac);stroke-linecap:round;transition:stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1)}
+.k:hover,.qc:hover{transform:translateY(-3px);border-color:var(--ac)}.k,.qc{transition:transform .2s,border-color .2s}
+.qc{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:18px}.qc h3{font-size:18px;margin:8px 0 4px}.qc .res{margin:14px 0 8px}
+.qc details{background:none;border:0;margin:0}.qc summary{padding:4px 0;color:var(--ac);display:block}
+.lv{border-radius:10px;padding:1px 10px;font-size:12px;color:#06142A;background:var(--ac);font-weight:600}.lv.Moderate{background:var(--ac2)}.lv.Advanced{background:var(--hi)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.tl{border-radius:8px;padding:7px 8px;font-size:12px;background:var(--hi);color:#06142A;transition:opacity .4s}.tl.r{background:var(--ac)}.tl b{display:block;font-size:13px}
+.mini{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;margin-top:12px}.mini svg{width:96px;height:96px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+footer{color:var(--mu);font-size:13px;padding:0 0 40px}
+@media (prefers-reduced-motion:no-preference){.stack button{transition:flex-grow .25s}}
+</style></head><body><div id="pg"></div>
+<div class="w">
+<header><div><h1>Music Store Data Analysis</h1><p>What a digital music store’s 614 invoices reveal about genres, artists, markets and customers. Every figure comes from the MySQL queries behind this project.</p></div><div style="display:flex;gap:16px;align-items:flex-end"><div class="eq" id="eq" aria-hidden="true"></div><button class="tg" id="tg" type="button">Theme</button></div></header>
+</div>
+<nav role="tablist" aria-label="Sections" id="nav"></nav>
+<main class="w">
+<section id="overview"></section><section id="dashboard" hidden><div class="chips" id="sub" aria-label="Dashboard views"></div><div class="sp" id="d-sum"></div><div class="sp" id="d-easy" hidden></div><div class="sp" id="d-mod" hidden></div><div class="sp" id="d-adv" hidden></div><div class="sp" id="d-music" hidden></div><div class="sp" id="d-markets" hidden></div></section><section id="insights" hidden></section><section id="conclusion" hidden></section>
+</main>
+<div class="w"><footer>Popularity means tracks purchased (invoice lines), not streams. Orders span 2017-01-03 to 2020-12-30. Presented by Hanumant and Kinjal.</footer></div>
+<script>
+const D={"genre":[["Rock",2635,2608.65],["Metal",619,612.81],["Alternative & Punk",492,487.08],["Latin",167,165.33],["R&B/Soul",159,157.41],["Blues",124,122.76],["Jazz",121,119.79],["Alternative",117,115.83],["Easy Listening",74,73.26],["Pop",63,62.37],["Electronica/Dance",55,54.45],["Classical",47,46.53],["Reggae",35,34.65],["Hip Hop/Rap",33,32.67],["Heavy Metal",8,7.92],["Soundtrack",5,4.95],["TV Shows",2,1.98],["Drama",1,0.99]],"artist":[["Queen",190.08,192],["Jimi Hendrix",185.13,187],["Nirvana",128.7,130],["Red Hot Chili Peppers",128.7,130],["Pearl Jam",127.71,129],["AC/DC",122.76,124],["Guns N' Roses",122.76,124],["Foo Fighters",119.79,121],["The Rolling Stones",115.83,117],["Metallica",104.94,106]],"track":[["War Pigs","Cake",31],["Are You Experienced?","Jimi Hendrix",14],["Highway Chile","Jimi Hendrix",14],["Hey Joe","Jimi Hendrix",13],["Put The Finger On You","AC/DC",13],["Third Stone From The Sun","Jimi Hendrix",13],["Love Or Confusion","Jimi Hendrix",12],["Radio/Video","System Of A Down",12],["51st Anniversary","Jimi Hendrix",11],["Dead And Broken","Godsmack",11]],"rock":[["Led Zeppelin",114],["U2",112],["Deep Purple",92],["Iron Maiden",81],["Pearl Jam",54],["Van Halen",52],["Queen",45],["The Rolling Stones",41],["Creedence Clearwater Revival",40],["Kiss",35]],"month":[["2017-01",126.72],["2017-02",141.57],["2017-03",103.95],["2017-04",142.56],["2017-05",104.94],["2017-06",75.24],["2017-07",108.9],["2017-08",88.11],["2017-09",107.91],["2017-10",79.2],["2017-11",94.05],["2017-12",28.71],["2018-01",183.15],["2018-02",116.82],["2018-03",148.5],["2018-04",63.36],["2018-05",76.23],["2018-06",92.07],["2018-07",85.14],["2018-08",106.92],["2018-09",56.43],["2018-10",78.21],["2018-11",42.57],["2018-12",98.01],["2019-01",85.14],["2019-02",59.4],["2019-03",125.73],["2019-04",116.82],["2019-05",104.94],["2019-06",92.07],["2019-07",124.74],["2019-08",159.39],["2019-09",126.72],["2019-10",43.56],["2019-11",71.28],["2019-12",111.87],["2020-01",43.56],["2020-02",97.02],["2020-03",78.21],["2020-04",119.79],["2020-05",82.17],["2020-06",120.78],["2020-07",76.23],["2020-08",72.27],["2020-09",95.04],["2020-10",144.54],["2020-11",83.16],["2020-12",125.73]],"city":[["Prague","Czech Republic",273.24],["Mountain View","USA",169.29],["London","United Kingdom",166.32],["Berlin","Germany",158.4],["Paris","France",151.47],["São Paulo","Brazil",129.69],["Dublin","Ireland",114.84],["Delhi","India",111.87]],"cust":[["František Wichterlová","Czech Republic",144.54,18],["Helena Holý","Czech Republic",128.7,12],["Hugh O'Reilly","Ireland",114.84,13],["Manoj Pareek","India",111.87,13],["Luís Gonçalves","Brazil",108.9,13],["Fernanda Ramos","Brazil",106.92,15],["João Fernandes","Portugal",102.96,13],["François Tremblay","Canada",99.99,9],["Wyatt Girard","France",99.99,11],["Enrique Muñoz","Spain",98.01,11]],"country":[["USA",13,131,1040.49,"Rock",561,"Jack Smith",98.01],["Canada",8,76,535.59,"Rock",333,"François Tremblay",99.99],["Brazil",5,61,427.68,"Rock",205,"Luís Gonçalves",108.9],["France",5,50,389.07,"Rock",211,"Wyatt Girard",99.99],["Germany",4,41,334.62,"Rock",194,"Fynn Zimmermann",94.05],["Czech Republic",2,30,273.24,"Rock",143,"František Wichterlová",144.54],["United Kingdom",3,28,245.52,"Rock",166,"Phil Hughes",98.01],["Portugal",2,29,185.13,"Rock",108,"João Fernandes",102.96],["India",2,21,183.15,"Rock",102,"Manoj Pareek",111.87],["Ireland",1,13,114.84,"Rock",72,"Hugh O'Reilly",114.84],["Spain",1,11,98.01,"Rock",46,"Enrique Muñoz",98.01],["Chile",1,13,97.02,"Rock",61,"Luis Rojas",97.02],["Australia",1,10,81.18,"Rock",34,"Mark Taylor",81.18],["Finland",1,11,79.2,"Rock",46,"Terhi Hämäläinen",79.2],["Hungary",1,10,78.21,"Rock",44,"Ladislav Kovács",78.21],["Poland",1,10,76.23,"Rock",40,"Stanisław Wójcik",76.23],["Sweden",1,10,75.24,"Rock",60,"Joakim Johansson",75.24],["Norway",1,9,72.27,"Rock",40,"Bjørn Hansen",72.27],["Austria",1,9,69.3,"Rock",40,"Astrid Gruber",69.3],["Netherlands",1,10,65.34,"Rock",33,"Johannes Van der Berg",65.34],["Belgium",1,7,60.39,"Rock",26,"Daan Peeters",60.39],["Italy",1,9,50.49,"Rock",35,"Lucas Mancini",50.49],["Argentina",1,5,39.6,"Alternative & Punk",17,"Diego Gutiérrez",39.6],["Denmark",1,10,37.62,"Rock",24,"Kara Nielsen",37.62]],"long":[["Occupation / Precipice",5286953],["Through a Looking Glass",5088838],["Greetings from Earth, Pt. 1",2960293],["The Man With Nine Lives",2956998],["Battlestar Galactica, Pt. 2",2956081]],"queen":[["Hugh O'Reilly",27.72],["Niklas Schröder",18.81],["François Tremblay",17.82],["João Fernandes",16.83],["Marc Dubois",11.88],["Phil Hughes",11.88],["Ellie Sullivan",10.89],["Lucas Mancini",10.89]]};
+const Q=[
+["Easy","Who is the senior-most employee by job title?","Identifies the top decision-maker.","SELECT title, first_name, last_name, levels\nFROM employee\nORDER BY levels DESC LIMIT 1;","Mohan Madan, Senior General Manager (level L7)"],
+["Easy","Which countries have the most invoices?","Shows where the store’s biggest markets are.","SELECT billing_country, COUNT(invoice_id) billing_count\nFROM invoice GROUP BY 1\nORDER BY billing_count DESC;","USA 131, Canada 76, Brazil 61"],
+["Easy","What are the top 3 invoice totals?","Spots the highest-value purchases.","SELECT total FROM invoice\nORDER BY 1 DESC LIMIT 3;","$23.76, $19.80, $19.80 (four invoices tie at $19.80)"],
+["Easy","Which city has the best customers (festival city)?","Chooses where a promotional festival earns most.","SELECT billing_city, ROUND(SUM(total),3) total_invoice\nFROM invoice GROUP BY 1\nORDER BY 2 DESC LIMIT 1;","Prague, $273.24"],
+["Easy","Who is the best customer?","Finds the customer to reward and retain.","SELECT c.first_name, c.last_name, SUM(i.total) total_spending\nFROM customer c JOIN invoice i ON c.customer_id = i.customer_id\nGROUP BY c.customer_id ORDER BY 3 DESC LIMIT 1;","František Wichterlová, $144.54"],
+["Moderate","Who are the Rock listeners (email, name, genre)?","Builds a Rock-fan mailing list.","SELECT DISTINCT email, first_name, last_name, genre.name\nFROM customer JOIN invoice ... JOIN invoice_line ...\nJOIN track ... JOIN genre ...\nWHERE genre.name LIKE 'Rock' ORDER BY email;","59 of 59 customers have bought Rock"],
+["Moderate","Which 10 artists have the most Rock tracks?","Decides which artists to invite.","SELECT a.name, COUNT(a.artist_id) num_of_songs\nFROM artist a JOIN album2 am ... JOIN track t ... JOIN genre g ...\nWHERE g.name = 'rock' GROUP BY 1 ORDER BY 3 DESC LIMIT 10;","Led Zeppelin 114, U2 112, Deep Purple 92"],
+["Moderate","Which tracks are longer than the average song?","Finds long-form content.","SELECT name, milliseconds FROM track\nWHERE milliseconds > (SELECT AVG(milliseconds) FROM track)\nORDER BY 2 DESC;","494 tracks exceed the 393,599 ms average (6.6 min); longest is 5,286,953 ms"],
+["Advanced","How much does each customer spend on artists?","Shows who backs the top-selling act.","WITH best_selling_artist AS (\n  SELECT ar.artist_id, ar.name artist_name,\n  SUM(il.unit_price*il.quantity) total_sales ... LIMIT 1)\nSELECT c.first_name, c.last_name, bsa.artist_name, SUM(...) amount_spent ...","Top artist is Queen; 43 customers bought it, led by Hugh O’Reilly at $27.72"],
+["Advanced","What is the most popular genre in each country?","Localises promotions.","WITH popular_genre AS (\n  SELECT COUNT(il.quantity) purchases, c.country, g.name,\n  RANK() OVER(PARTITION BY c.country ORDER BY COUNT(il.quantity) DESC) RowNo ...)\nSELECT * FROM popular_genre WHERE RowNo <= 1;","Rock leads in 23 of 24 countries; Argentina leads with Alternative & Punk"],
+["Advanced","Who is the top customer in each country?","Targets the key account in every market.","WITH customer_with_country AS (\n  SELECT customer_id, first_name, last_name, billing_country, SUM(total),\n  RANK() OVER(PARTITION BY billing_country ORDER BY SUM(total) DESC) RowNo ...)\nSELECT * FROM customer_with_country WHERE RowNo <= 1;","24 countries; see the Markets tab for each one"]];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const n0=n=>Math.round(n).toLocaleString('en-US'),m=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sum=(a,i)=>a.reduce((s,r)=>s+r[i],0);
+const REV=sum(D.country,3),INV=sum(D.country,2),UN=sum(D.genre,1);
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function bars(host,rows,fmt,top){host.innerHTML='';const mx=Math.max(...rows.map(r=>r[1]));rows.forEach((r,i)=>{host.append(el('div','br'+(top&&i==0?' t':''),'<span title="'+r[0]+'">'+r[0]+'</span><div><i data-w="'+(r[1]/mx*100)+'%" style="width:0"></i></div><em>'+fmt(r[1])+'</em>'))})}
+// ---- nav
+const tabs=[['overview','Overview & problem'],['dashboard','Dashboard'],['insights','Insights & recommendations'],['conclusion','Conclusion']];
+tabs.forEach(([id,l])=>{const b=el('button','',l);b.role='tab';b.dataset.id=id;$('#nav').append(b);b.onclick=()=>{location.hash=id}});
+function route(){let id=location.hash.slice(1);if(!tabs.some(t=>t[0]==id))id='overview';$$('main section').forEach(s=>s.hidden=s.id!=id);$$('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.id==id));scrollTo(0,0);play($('#'+id))}
+addEventListener('hashchange',route);
+// ---- overview
+const O=$('#d-sum');
+O.innerHTML='<div class="kp"><div class="k"><b data-c="'+REV.toFixed(2)+'" data-p="$" data-d="2"></b><span>Total revenue</span></div><div class="k"><b data-c="'+INV+'"></b><span>Invoices</span></div><div class="k"><b data-c="59"></b><span>Customers in '+D.country.length+' countries</span></div><div class="k"><b data-c="'+UN+'"></b><span>Tracks purchased (1,806 of 3,503 sold at least once)</span></div></div><div class="pn"><h2 id="hh"></h2><p class="lead" style="margin:0">Select a genre to see how much of the store’s sales it explains.</p><div class="stack" id="st"></div><p class="big" id="sd"></p></div><div class="pn"><h2>Revenue by month</h2><p class="lead" id="ml" style="margin:0 0 8px">Hover or tap the line to read a month.</p><svg id="ln" viewBox="0 0 640 190" role="img" aria-label="Monthly revenue 2017 to 2020"></svg><p class="note">Yearly revenue stays between $1,138.50 and $1,221.66, so the business is flat rather than growing.</p></div>';
+const gs=D.genre.slice(0,4).concat([['Other genres',D.genre.slice(4).reduce((s,r)=>s+r[1],0),D.genre.slice(4).reduce((s,r)=>s+r[2],0)]]);
+const cols=['#2EC4B6','#8EC5FF','#5FA8E8','#B6D7F5','#7C93B0'];
+$('#hh').textContent=gs[0][0]+' accounts for '+Math.round(gs[0][1]/UN*100)+'% of everything customers bought.';
+gs.forEach((g,i)=>{const b=el('button','',g[0]);b.style.flex=g[1];b.style.background=cols[i];b.title=g[0];b.setAttribute('aria-pressed',i==0);b.onclick=()=>pick(i);$('#st').append(b)});
+function pick(i){$$('#st button').forEach((b,j)=>b.setAttribute('aria-pressed',i==j));const g=gs[i];$('#sd').textContent=g[0]+': '+n0(g[1])+' purchases ('+(g[1]/UN*100).toFixed(1)+'%), '+m(g[2])+' revenue'}pick(0);
+(function(){const d=D.month,W=640,Hh=190,p=34,mx=Math.max(...d.map(r=>r[1])),mn=0,x=i=>p+i*(W-p-10)/(d.length-1),y=v=>Hh-26-(v-mn)/(mx-mn)*(Hh-50);
+let s='';[0,100,200].forEach(v=>{s+='<line x1="'+p+'" x2="'+(W-10)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--ln)"/><text x="4" y="'+(y(v)+4)+'" fill="var(--mu)" font-size="11">$'+v+'</text>'});
+['2017','2018','2019','2020'].forEach((t,k)=>{s+='<text x="'+x(k*12)+'" y="'+(Hh-6)+'" fill="var(--mu)" font-size="11">'+t+'</text>'});
+s+='<polyline class="dr" pathLength="1" fill="none" stroke="var(--ac)" stroke-width="2.5" points="'+d.map((r,i)=>x(i)+','+y(r[1])).join(' ')+'"/><circle id="dot" r="5" fill="var(--hi)" cx="-9" cy="-9"/><rect id="hit" x="0" y="0" width="'+W+'" height="'+Hh+'" fill="transparent"/>';
+$('#ln').innerHTML=s;const hit=$('#hit');const mv=e=>{const r=$('#ln').getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W;const i=Math.max(0,Math.min(d.length-1,Math.round((px-p)/((W-p-10)/(d.length-1)))));$('#dot').setAttribute('cx',x(i));$('#dot').setAttribute('cy',y(d[i][1]));$('#ml').textContent=d[i][0]+': '+m(d[i][1])};hit.addEventListener('pointermove',mv);hit.addEventListener('pointerdown',mv)})();
+// ---- music
+const M=$('#d-music');
+M.innerHTML='<h2>Genres and artists</h2><p class="lead">Purchase-based popularity: what customers actually bought.</p><div class="g2"><div class="pn"><h3>Top genres</h3><div class="seg"><button data-k="1" aria-pressed="true">Tracks sold</button><button data-k="2" aria-pressed="false">Revenue</button></div><div id="gb"></div></div><div class="pn"><h3>Top artists by revenue</h3><div id="ab" style="margin-top:12px"></div><p class="note">Queen and Jimi Hendrix are $4.95 apart.</p></div><div class="pn"><h3>Most purchased tracks</h3><div id="tb" style="margin-top:12px"></div><p class="note">“War Pigs” was bought 31 times, over twice any other track.</p></div><div class="pn"><h3>Artists with the most Rock tracks</h3><div id="rb" style="margin-top:12px"></div><p class="note">Led Zeppelin has the biggest Rock catalogue (114 tracks) but ranks 30th by revenue, so catalogue size is not sales.</p></div></div>';
+function gen(k){$$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k));const r=D.genre.slice().sort((a,b)=>b[k]-a[k]).slice(0,10).map(r=>[r[0],r[k]]);bars($('#gb'),r,k==1?n0:m,1);play($('#gb'))}
+$$('.seg button').forEach(b=>b.onclick=()=>gen(b.dataset.k));gen(1);
+bars($('#ab'),D.artist.map(r=>[r[0],r[1]]),m,1);bars($('#tb'),D.track.map(r=>[r[0]+' ('+r[1]+')',r[2]]),n0,1);bars($('#rb'),D.rock,n0,1);
+// ---- markets
+const K=$('#d-markets');let sk=3,sd=-1,sel='USA';
+K.innerHTML='<h2>Markets</h2><p class="lead">Select a country to see its top genre and top customer. Click a column to sort.</p><div class="g2 mk"><div class="pn tw"><table><thead><tr id="mh"></tr></thead><tbody id="mb"></tbody></table></div><div><div class="pn det" id="dt"></div><div class="pn"><h3>Top cities by revenue</h3><div id="cb" style="margin-top:12px"></div><p class="note">Prague leads, but the Czech Republic has only two customers.</p></div></div></div>';
+const hd=['Country','Customers','Invoices','Revenue','Top genre'];
+hd.forEach((h,i)=>{const di=[0,1,2,3,4][i];const t=el('th',i>0&&i<4?'n':'',h);t.tabIndex=0;t.setAttribute('role','button');const f=()=>{sd=sk==di?-sd:(di==0||di==4?1:-1);sk=di;rows()};t.onclick=f;t.onkeydown=e=>{if(e.key=='Enter')f()};$('#mh').append(t)});
+function rows(){const key=sk,r=D.country.slice().sort((a,b)=>(a[key]>b[key]?1:-1)*sd);const tb=$('#mb');tb.innerHTML='';r.forEach(c=>{const tr=el('tr',c[0]==sel?'on':'','<td>'+c[0]+'</td><td class="n">'+c[1]+'</td><td class="n">'+c[2]+'</td><td class="n">'+m(c[3])+'</td><td>'+c[4]+'</td>');tr.tabIndex=0;const go=()=>{sel=c[0];rows()};tr.onclick=go;tr.onkeydown=e=>{if(e.key=='Enter')go()};tb.append(tr)});const c=D.country.find(x=>x[0]==sel);
+$('#dt').innerHTML='<h3>'+c[0]+'</h3><p class="lead" style="margin:4px 0 0">'+(c[3]/REV*100).toFixed(1)+'% of total revenue</p><dl><dt>Revenue</dt><dd>'+m(c[3])+'</dd><dt>Invoices</dt><dd>'+c[2]+'</dd><dt>Customers</dt><dd>'+c[1]+'</dd><dt>Revenue per customer</dt><dd>'+m(c[3]/c[1])+'</dd><dt>Top genre</dt><dd>'+c[4]+' ('+c[5]+' purchases)</dd><dt>Top customer</dt><dd>'+c[6]+', '+m(c[7])+'</dd></dl>'}
+rows();bars($('#cb'),D.city.map(r=>[r[0]+', '+r[1],r[2]]),m,1);
+// ---- motion helpers
+var RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function rs(e,p,a,b,d){if(RM){e.style[p]=b;return}e.style.transition='none';e.style[p]=a;void e.offsetWidth;e.style.transition='';e.style.transitionDelay=(d||0)+'ms';e.style[p]=b}
+function count(r){r.querySelectorAll('[data-c]').forEach(e=>{const t=+e.dataset.c,d=+e.dataset.d||0,p=e.dataset.p||'',x=e.dataset.s||'',f=v=>p+v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+x;if(RM){e.textContent=f(t);return}const t0=performance.now();(function st(n){const k=Math.min(1,(n-t0)/1100);e.textContent=f(t*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(st)})(t0)})}
+function play(r){if(!r)return;r.querySelectorAll('[data-w]').forEach((e,i)=>rs(e,'width','0',e.dataset.w,i%12*45));r.querySelectorAll('[data-ring]').forEach(e=>rs(e,'strokeDashoffset','100',100-e.dataset.ring,150));r.querySelectorAll('.dr').forEach(e=>rs(e,'strokeDashoffset','1','0',0));r.querySelectorAll('.stack').forEach(e=>rs(e,'clipPath','inset(0 100% 0 0 round 8px)','inset(0 0 0 0 round 8px)',0));r.querySelectorAll('.tl').forEach((e,i)=>rs(e,'opacity','0','1',i*30));count(r)}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');play(e.target)}else e.target.classList.remove('in')}),{threshold:.2});
+const ring=(v,t)=>'<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--ln)" stroke-width="10"/><circle class="rg" data-ring="'+v+'" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle" font-size="22" font-weight="800" fill="var(--tx)">'+t+'</text></svg>';
+for(let i=0;i<12;i++){const b=el('i');b.style.animationDuration=(.6+((i*7)%9)/10)+'s';b.style.animationDelay=(i*.08)+'s';$('#eq').append(b)}
+addEventListener('scroll',()=>{const h=document.documentElement;$('#pg').style.width=(h.scrollTop/((h.scrollHeight-h.clientHeight)||1)*100)+'%'},{passive:true});
+// ---- dashboard sub-nav
+const subs=[['d-sum','Summary'],['d-easy','Easy queries'],['d-mod','Moderate queries'],['d-adv','Advanced queries'],['d-music','Genres & artists'],['d-markets','Country explorer']];
+subs.forEach(([id,l],i)=>{const b=el('button','tg',l);b.setAttribute('aria-pressed',i==0);b.onclick=()=>{$$('#sub button').forEach(x=>x.setAttribute('aria-pressed',x==b));subs.forEach(t=>$('#'+t[0]).hidden=t[0]!=id);play($('#'+id))};$('#sub').append(b)});
+// ---- query charts: each card = business question + chart + result + SQL
+function qc(id,i,render){const q=Q[i],c=el('div','qc rv','<span class="lv '+q[0]+'">'+q[0]+'</span><h3>'+q[1]+'</h3><p class="note" style="margin:0 0 12px">'+q[2]+'</p><div class="bd"></div><div class="res">Result: '+q[4]+'</div><details><summary>View the SQL query</summary><pre></pre></details>');c.querySelector('pre').textContent=q[3];render(c.querySelector('.bd'));$('#'+id+'g').append(c)}
+const P=(id,t,l)=>{$('#'+id).innerHTML='<h2>'+t+'</h2><p class="lead">'+l+'</p><div class="g2" id="'+id+'g"></div>'};
+P('d-easy','Easy: who leads and where the money is','Every chart below is the output of one SQL query. Open “View the SQL query” to see the code behind it.');
+P('d-mod','Moderate: Rock fans, Rock artists and long tracks','These queries use subqueries and multi-table JOINs to dig into the Rock catalogue.');
+P('d-adv','Advanced: spend by artist, genre and country','CTEs and window functions answer the market-level questions.');
+const topN=(a,i,n)=>a.slice().sort((x,y)=>y[i]-x[i]).slice(0,n);
+qc('d-easy',0,h=>{h.innerHTML='<p class="big">Mohan Madan</p><p class="note">Senior General Manager, level L7 (sorted by the levels column).</p>'});
+qc('d-easy',1,h=>bars(h,topN(D.country,2,10).map(c=>[c[0],c[2]]),n0,1));
+qc('d-easy',2,h=>bars(h,[['Highest',23.76],['Second',19.8],['Third',19.8]],m,1));
+qc('d-easy',3,h=>bars(h,D.city.map(r=>[r[0]+', '+r[1],r[2]]),m,1));
+qc('d-easy',4,h=>bars(h,D.cust.slice(0,8).map(c=>[c[0],c[2]]),m,1));
+qc('d-mod',5,h=>{h.innerHTML='<div class="mini">'+ring(100,'59/59')+'<p class="note" style="margin:0">Every customer has bought at least one Rock track.</p></div>'});
+qc('d-mod',6,h=>bars(h,D.rock,n0,1));
+qc('d-mod',7,h=>{bars(h,D.long.map(r=>[r[0],r[1]/60000]),v=>v.toFixed(1)+' min',1);h.insertAdjacentHTML('beforeend','<p class="note">The average track is 6.6 minutes; these are the five longest.</p>')});
+qc('d-adv',8,h=>bars(h,D.queen,m,1));
+qc('d-adv',9,h=>{h.innerHTML='<div class="tiles">'+D.country.map(c=>'<div class="tl'+(c[4]=='Rock'?' r':'')+'" title="'+c[5]+' purchases"><b>'+c[0]+'</b>'+c[4]+'</div>').join('')+'</div><p class="note">Teal tiles lead with Rock. The amber tile is the exception.</p>'});
+qc('d-adv',10,h=>bars(h,topN(D.country,7,10).map(c=>[c[0]+': '+c[6],c[7]]),m,1));
+$$('.rv').forEach(e=>io.observe(e));
+// ---- overview & problem
+$('#overview').innerHTML='<div class="kp">'+[[11,'tables'],[18327,'records'],[614,'invoices'],[11,'business questions answered']].map(a=>'<div class="k"><b data-c="'+a[0]+'"></b><span>'+a[1]+'</span></div>').join('')+'</div><h2>A music store with data but no answers</h2><p class="lead">The store sells 3,503 tracks (275 artists, 25 genres) to 59 customers in 24 countries. Every purchase is recorded, but nobody has turned those records into answers.</p><div class="g2"><div class="pn"><h3>What management wants to know</h3><ul class="ul"><li>Who leads the team, and which countries, cities and customers bring in the most money?</li><li>Who listens to Rock, which artists have the most Rock music, and which tracks are longer than average?</li><li>How much does each customer spend on artists, which genre leads in each country, and who is each country’s top customer?</li></ul></div><div class="pn"><h3>Problem statement</h3><p>The business holds valuable transaction data but must turn it into information on customer preferences, popular music and sales performance, so it can make better decisions.</p><p class="note">Dataset: 11 tables, 18,327 records, invoices from 2017-01-03 to 2020-12-30. Tool: MySQL.</p></div></div><div class="pn"><h3>Our approach</h3><ol class="ul"><li>Identify the business problem</li><li>Explore the dataset</li><li>Formulate the business questions</li><li>Solve them with MySQL</li><li>Extract insights</li><li>Present findings and recommendations</li></ol><p style="margin:16px 0 0"><button class="tg" id="go1" type="button" style="background:var(--ac);color:#06142A;border-color:var(--ac);font-weight:600">Explore the dashboard</button></p></div>';
+$('#go1').onclick=()=>{location.hash='dashboard'};
+// ---- insights & recommendations
+const YR=[['2017',1201.86],['2018',1147.41],['2019',1221.66],['2020',1138.5]];
+const FI=[['55','%',0,'Rock drives purchases','2,635 of 4,757 purchased tracks are Rock, and Rock is the top genre in 23 of 24 countries.',h=>h.innerHTML='<div class="mini">'+ring(55.4,'55%')+'<span class="note">of all tracks purchased</span></div>'],
+['190.08','$',2,'Queen earns the most revenue','Queen narrowly beats Jimi Hendrix. Led Zeppelin has the most Rock tracks but ranks 30th on revenue.',h=>bars(h,[['Queen',190.08],['Jimi Hendrix',185.13],['Led Zeppelin',70.29]],m,1)],
+['273.24','$',2,'Prague is the top city','From just 2 customers. The USA leads countries with $1,040.49 (22%).',h=>h.innerHTML='<div class="mini">'+ring(5.8,'5.8%')+'<span class="note">of all revenue comes from Prague</span></div>'],
+['144.54','$',2,'Spending is broad','Best customer František Wichterlová. Sales rest on the whole customer base.',h=>h.innerHTML='<div class="mini">'+ring(23.7,'23.7%')+'<span class="note">of revenue from the top 10 customers</span></div>'],
+['31','',0,'“War Pigs” is the standout track','Over twice any other track, yet 48% of the catalogue was never purchased.',h=>bars(h,[['War Pigs',31],['Next best',14]],n0,1)],
+['1.2','~$',1,'Revenue is flat','Yearly revenue stayed between $1,138.50 and $1,221.66.',h=>bars(h,YR,m,1)]];
+const RC=[['Lead with Rock, then adjacent genres','Rock is 55% of purchases. Feature Rock and Metal in campaigns and test Alternative & Punk in Argentina.',h=>bars(h,[['Rock',55.4],['Metal',13],['Alt & Punk',10.3]],v=>v+'%',1)],
+['Invest in high-value customers and markets','Pilot the festival in Prague and keep the USA as the volume market. Reward top spenders.',h=>bars(h,[['Prague, per customer',136.62],['Average customer',79.82]],m,1)],
+['Turn purchase patterns into recommendations','Revenue is flat and almost half the catalogue never sold. Promote Queen, Hendrix and each country’s top genre.',h=>h.innerHTML='<div class="mini">'+ring(48,'48%')+'<span class="note">of tracks never purchased</span></div>']];
+const IN=$('#insights');IN.innerHTML='<h2>Key findings</h2><p class="lead">What the results mean for the business.</p><div class="fg" id="fi"></div><h2>Recommendations</h2><p class="lead">Each one follows directly from a finding.</p><div class="fg" id="rc"></div>';
+FI.forEach((f,i)=>{const c=el('div','k rv','<b data-c="'+f[0]+'" data-p="'+(f[1]=='%'?'':f[1])+'" data-s="'+(f[1]=='%'?'%':f[0]=='1.2'?'K':f[0]=='31'?' buys':'')+'" data-d="'+f[2]+'"></b><h3>'+f[3]+'</h3><p>'+f[4]+'</p><div class="viz"></div>');c.style.transitionDelay=(i%3*120)+'ms';f[5](c.querySelector('.viz'));$('#fi').append(c)});
+RC.forEach((r,i)=>{const c=el('div','pn rv','<h3>'+r[0]+'</h3><p class="note" style="font-size:15px">'+r[1]+'</p><div class="viz" style="margin-top:12px"></div>');c.style.margin='0';c.style.transitionDelay=(i*140)+'ms';r[2](c.querySelector('.viz'));$('#rc').append(c)});
+$$('#insights .rv').forEach(e=>io.observe(e));
+// ---- conclusion
+$('#conclusion').innerHTML='<h2>Conclusion</h2><div class="pn rv"><dl style="display:grid;grid-template-columns:auto 1fr;gap:10px 20px;margin:0"><dt style="color:var(--ac);font-weight:600">Problem</dt><dd style="margin:0">A music store held sales data but had no clear view of customers, genres, artists or markets.</dd><dt style="color:var(--ac);font-weight:600">Data</dt><dd style="margin:0">11 tables, 18,327 records, 614 invoices, 2017 to 2020.</dd><dt style="color:var(--ac);font-weight:600">MySQL</dt><dd style="margin:0">11 queries from easy to advanced: JOINs, aggregates, subqueries, a CTE and window functions.</dd><dt style="color:var(--ac);font-weight:600">Result</dt><dd style="margin:0">Rock is 55% of purchases, Queen leads artists, Prague leads cities and the USA leads countries.</dd></dl></div><div class="pn ty rv"><h2>Thank you</h2><p class="lead" style="margin:8px auto 14px">Questions &amp; Discussion</p><p style="margin:0;font-weight:600">Presented by Hanumant | Kinjal</p></div>';
+$$('#conclusion .rv').forEach(e=>io.observe(e));
+// ---- theme
+$('#tg').onclick=()=>{const r=document.documentElement,dark=getComputedStyle(r).getPropertyValue('--bg').trim()=='#0A1A2F';r.dataset.theme=dark?'light':'dark'};
+route();
+</script></body></html>
