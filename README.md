@@ -1,4 +1,5 @@
 #🎵 Music Store Data Analysis Dashboard
+
 🗄️ SQL Business Analytics Project
 
 <img width="954" height="512" alt="image" src="https://github.com/user-attachments/assets/6c98b105-6746-4364-af8d-86ac13a74330" />
@@ -6,7 +7,7 @@
 
 #🚀 Transforming Music Store Sales Data into Actionable Business Insights
 
-👉 Try the Live Dashboard - 
+👉 Try the Live Dashboard - https://music-store-dashboard.vercel.app/
 
 
 #📌 Project Overview
@@ -98,6 +99,7 @@ Advanced	Customer spend on the top-selling artist	Queen; 43 buyers, top: Hugh O'
 Advanced	Most popular genre in each country	Rock leads 23 of 24 countries (Argentina: Alternative & Punk)
 Advanced	Top customer in each country	24 countries (see the Country explorer)
 
+
 All queries are in sql/music_store_queries.sql.
 
 📂 Repository Structure
@@ -122,6 +124,7 @@ Music-Store-Data-Analysis
 │   └── Music_Store_Analysis-Questions.pdf
 │
 └── README.md
+
 
 #📊 Business Insights
 📍 Market Performance
@@ -185,7 +188,9 @@ Connect the dashboard to a live MySQL database
 bash
 git clone https://github.com/kendre-hs/Music-Store-Data-Analysis.git
 cd Music-Store-Data-Analysis
-# open index.html in your browser
+
+# open index.html in your browser-https://music-store-dashboard.vercel.app/
+
 👨‍💻 Authors
 
 Hanumant and Kinjal
